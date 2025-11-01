@@ -1,60 +1,38 @@
-The proposed framework introduces a multi-agent architecture that organizes verification regression into three hierarchical tiers — User, Block, and Central Regression — and classifies all agents into three distinct types based on their function and communication model:
+The proposed framework introduces a multi-agent architecture that organizes verification regression into three hierarchical tiers—User, Block, and Central Regression—and classifies agents into three functional categories according to their roles and communication models:
+- Regression Type: Performs and manages regression tasks within each tier. 
+- Bridge Type: Acts as a mediator between regression tiers, enabling hierarchical coordination through a Publish-Subscribe mechanism.
+- Action Type: Executes auxiliary functions such as test dispatching and monitoring.
 
-Regression Type – Responsible for performing and managing regression at each tier.
-
-Bridge Type – Acts as a mediator between regression tiers, enabling hierarchical coordination through a Pub-Sub (publish–subscribe) mechanism.
-
-Action Type – Performs execution, monitoring, or auxiliary actions such as dispatching jobs, handling dependencies, or performing guardrail checks.
-
-This classification provides both modularity and scalability: regression agents focus on tier-specific verification goals, bridge agents synchronize data and control between tiers, and action agents execute concrete tasks in distributed environments.
+This classification provides both modularity and scalability: Regression Agents concentrate on tier-specific verification goals, Bridge Agents synchronize control and data excange between tiers, and Action Agents execute operational tasks across distributed environments.
 
 A. Agent Typology and Communication Model
 1) Regression Type Agents
+Regression Type Agents represent the core verification intelligence of each tier. They determine which tests to execute, how to interpret results, and when to promote or demote testcases.
+Representative examples include:
+- User Regression Agent: Executes developer-initiated sanity regression.
+- Block Regression Agent: Performs randomized and design-aware regressions triggered by RTL midifications. 
+- Central Regression Agent: Conducts full-chip integration regressions with automated error classification.
 
-Regression Type Agents form the core verification intelligence of each tier.
-They determine which tests to run, how to interpret results, and when to promote or demote testcases.
-Examples include:
-
-User Regression Agent – Developer-side sanity regression.
-
-Block Regression Agent – Randomized block-level regression with design-change awareness.
-
-Central Regression Agent – Full-chip integration regression with automated error classification.
-
-These agents do not directly communicate with one another; instead, they register to a Bridge Type Agent (Pub-Sub hub) that mediates their information flow.
+These agents do not communicate directly with one another; Instead, they register to a Bridge Type Agent, which act as Pub-Sub hubs to mediate information flow between tiers. 
 
 2) Bridge Type Agents
+Bridge Agents manage cross-tier communication and synchronization. When a lower-tier Regression Agent (e.g., User Regression Agent) initiates a connection, it subscribes to its corresponding Bridge (e.g., User-Block Agent). The Bridge Agent can then asynchronously publish updates, receive results, and exchange data with the subscriber.
 
-Bridge Agents manage communication between regression tiers.
-When a lower-tier regression agent (e.g., User Regression Agent) requests connection, it subscribes to its corresponding bridge (e.g., User-Block Agent).
-From then on, the bridge can publish updates, receive results, and exchange data with that subscriber asynchronously.
-
-Two major bridge types exist:
-
-User-Block Agent: routes verified or failed tests between user and block levels.
-
-Gate (Block-Central) Agent: promotes high-confidence blocks upward and returns failures downward.
-
-This Pub-Sub structure allows the system to scale gracefully — new regression instances can dynamically attach or detach without affecting global orchestration.
+Two principal Bridge Agents are defined: 
+- User-Block Agent: Routes validated and failed tests between User and Block tiers.
+- Gate (Block-Central) Agent: Promotes verified blocks to the Central tier once stability thresholds (90~95%) are met and returns failing tests downward for localized re-validation.
+This Pub-Sub structure decouples inter-tier dependencies, allowing dynamic registration and graceful scalability as new regression instances attach or detach without affecting the global orchestration.
 
 3) Action Type Agents
+Action Type Agents handle operational subtasks that support Regression Agents. 
 
-Action Type Agents handle operational subtasks that support regression and bridge agents.
 Typical examples include:
+- Execution Agent: Manages test dispatch, resource allocation, and result collection.
 
-Execution Agent: handles test dispatch, resource allocation, and result collection.
-
-Dependency Agent: ensures environment integrity (license, configuration, toolchain).
-
-Guardrail Agent: monitors system safety, preventing invalid or conflicting operations.
-
-They act as the execution backend of the system and can serve multiple regression tiers concurrently.
+These stateless agent serve as the shared execution backend for the system and operate concurrently across multiple regression tiers. 
 
 B. Hierarchical Architecture and Pub-Sub Interaction
-
-The overall system is organized as a hierarchical network of agents connected through Pub-Sub channels managed by Bridge Agents.
-Regression Agents publish test outcomes and state updates to their bridge, which in turn subscribes to updates from adjacent tiers.
-This design allows asynchronous, event-driven coordination while keeping each tier logically independent.
+The overall framework forms a hierarchical network of agents connected through Pub-Sub channels managed by Bridge Agents. Regression Agents publish test outcomes and state updates to their respective Bridge, which subscribes to status changes from adjacent tiers. This design allows asynchronous coordination while maintaining logical independence between layers.
 
                ┌────────────────────────────────────────────┐
                │             Central Regression Agent        │
@@ -88,40 +66,22 @@ This design allows asynchronous, event-driven coordination while keeping each ti
 
 
 
-In the extended multi-agent deployment, multiple User Regression Agents (e.g., User1, User2) are instantiated concurrently to represent individual developer environments.
-Each user agent subscribes to the User–Block Bridge Agent, which aggregates their updates and publishes validated results to one or more Block Regression Agents (Block A, Block B).
-The Block Regression layer manages block-specific randomized regressions, and once stability criteria are met, the Gate Agent promotes verified blocks to the Central Regression Agent for full-chip validation.
+In the extended deployment, multiple User Regression Agents (e.g., User1, User2) operate concurrently to represent individual developer environments.
+Each user agent subscribes to the User–Block Bridge Agent, which aggregates their updates and publishes validated results to one or more Block Regression Agents (Block A, Block B). The Block Regression layer manages block-specific randomized regressions, and once stability criteria are satisfied, the Gate Agent promotes verified blocks to the Central Regression Agent for full-chip validation.
 
-A shared pool of Action Agents supports all regression tiers—executing simulations, collecting logs, performing dependency validation, and returning structured telemetry data.
-This shared service model allows scalable execution without redundant infrastructure and enables each regression tier to leverage the same compute backend under independent orchestration.
+A shared pool of Action Agents supports all regression tiers by executing simulations, collecting logs, performing dependency validation, and returning structured data. This shared service model enables scalable execution without redundant infrastructure, allowing each regression tier to leverage a common compute backend under independent orchestration while maintaining isolation and modularity across layers.
 
-When a User Regression Agent completes a run, it publishes its result to the User-Block Bridge, which subscribes to those updates.
-The bridge then promotes passing tests to the Block Regression Agent or returns failures for re-validation.
-Similarly, the Gate Agent subscribes to Block-level status updates; when a block achieves a defined pass-rate threshold, the gate automatically publishes promotion events to the Central Regression Agent.
-Conversely, central-level failures are published downward for localized re-verification.
-
-This Pub-Sub event model eliminates hard-coded dependencies between tiers, allowing elastic scaling, parallel regression, and fault isolation.
 
 C. Integration of Action Agents
-
-All Regression and Bridge Agents rely on a shared pool of Action Agents.
-These agents expose standardized service interfaces such as execute(testcase), collect(logs), or validate(environment).
-Because Action Agents are stateless and reusable, the system can scale horizontally by simply spawning additional instances to meet computational demand.
+All Regression Agents rely on a shared pool of Action Agents that provide standardized services interfaces. Because Action Agents are stateless and reusable, the framework can scale horizontally by simply spawning additional instances to meet computational demand.
 
 D. System Benefits
-
-Scalability: Dynamic agent registration via Pub-Sub enables distributed regression across multiple environments.
-
-Modularity: Each agent type has a clear, isolated responsibility and can be upgraded or replaced independently.
-
-Context-Aware Execution: Bridge Agents preserve hierarchical context and ensure only relevant data flows upward or downward.
-
-Fault Tolerance: If a Regression Agent fails, Bridge Agents continue routing other tiers uninterrupted.
-
-Reduced Human Intervention: Automatic promotion, demotion, and rerun logic significantly lower management overhead.
+- Scalability: Dynamic Pub-Sub agent registration enables distributed regression across multiple environments.
+- Modularity: Each agent type maintains a distinct and isolated responsibility and can be upgraded or replaced independently.
+- Context-Aware Execution: Bridge Agents preserve hierarchical context, ensuring that only relevant information propagates between tiers. 
+- Fault Tolerance: Failure of a single Regression Agent does not disrupt other tiers; Bridge Agents maintain routing continuity.
+- Reduced Human Intervention: Automatic promotion, demotion, and rerun machanisms minimize manual management overhead.
 
 E. Summary
-
-By classifying all components into Regression, Bridge, and Action agent types, the 3-Tiered Regression Framework achieves a flexible and event-driven design.
-The Pub-Sub-based Bridge Agents transform regression management from static scripting into autonomous, reactive coordination, enabling real-time adaptation to design changes and regression outcomes.
-This modular architecture lays the foundation for scalable, intelligent, and self-managing verification infrastructures that evolve alongside complex SoC projects.
+By classifying all components into Regression, Bridge, and Action Agent types, the 3-Tiered Regression Framework achieves a flexible and modular architecture. The Pub-Sub-based Bridge Agents transform regression management from static, script-driven execution into autonomous, reactive coordination, enabling real-time adaptation to design changes and regression outcomes.
+This architecture establishes the foundation for scalable, intelligent, and self-managing verification infrastructures that evolve alongside complex SoC designs.
