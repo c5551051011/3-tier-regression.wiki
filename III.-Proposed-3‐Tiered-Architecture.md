@@ -85,6 +85,9 @@ This design allows asynchronous, event-driven coordination while keeping each ti
         └──────────────────────┘
 
 
+
+
+
 When a User Regression Agent completes a run, it publishes its result to the User-Block Bridge, which subscribes to those updates.
 The bridge then promotes passing tests to the Block Regression Agent or returns failures for re-validation.
 Similarly, the Gate Agent subscribes to Block-level status updates; when a block achieves a defined pass-rate threshold, the gate automatically publishes promotion events to the Central Regression Agent.
