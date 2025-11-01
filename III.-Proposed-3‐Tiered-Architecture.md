@@ -88,6 +88,13 @@ This design allows asynchronous, event-driven coordination while keeping each ti
 
 
 
+In the extended multi-agent deployment, multiple User Regression Agents (e.g., User1, User2) are instantiated concurrently to represent individual developer environments.
+Each user agent subscribes to the User–Block Bridge Agent, which aggregates their updates and publishes validated results to one or more Block Regression Agents (Block A, Block B).
+The Block Regression layer manages block-specific randomized regressions, and once stability criteria are met, the Gate Agent promotes verified blocks to the Central Regression Agent for full-chip validation.
+
+A shared pool of Action Agents supports all regression tiers—executing simulations, collecting logs, performing dependency validation, and returning structured telemetry data.
+This shared service model allows scalable execution without redundant infrastructure and enables each regression tier to leverage the same compute backend under independent orchestration.
+
 When a User Regression Agent completes a run, it publishes its result to the User-Block Bridge, which subscribes to those updates.
 The bridge then promotes passing tests to the Block Regression Agent or returns failures for re-validation.
 Similarly, the Gate Agent subscribes to Block-level status updates; when a block achieves a defined pass-rate threshold, the gate automatically publishes promotion events to the Central Regression Agent.
