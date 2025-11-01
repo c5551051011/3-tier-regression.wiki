@@ -69,11 +69,11 @@ The overall framework forms a hierarchical network of agents connected through P
 In the extended deployment, multiple User Regression Agents (e.g., User1, User2) operate concurrently to represent individual developer environments.
 Each user agent subscribes to the User–Block Bridge Agent, which aggregates their updates and publishes validated results to one or more Block Regression Agents (Block A, Block B). The Block Regression layer manages block-specific randomized regressions, and once stability criteria are satisfied, the Gate Agent promotes verified blocks to the Central Regression Agent for full-chip validation.
 
-A shared pool of Action Agents supports all regression tiers by executing simulations, collecting logs, performing dependency validation, and returning structured data. This shared service model enables scalable execution without redundant infrastructure, allowing each regression tier to leverage a common compute backend under independent orchestration while maintaining isolation and modularity across layers.
-
-
 C. Integration of Action Agents
-All Regression Agents rely on a shared pool of Action Agents that provide standardized services interfaces. Because Action Agents are stateless and reusable, the framework can scale horizontally by simply spawning additional instances to meet computational demand.
+A shared pool of Action Agents supports all regression tiers by executing simulations, collecting logs, validating dependencies, and returning structured telemetry data.
+These stateless and reusable agents provide standardized service interfaces that enable seamless coordination among regression layers.
+Through this shared-service model, the framework achieves scalable execution without redundant infrastructure, allowing each regression tier to leverage a common compute backend under independent orchestration.
+By simply spawning additional Action Agent instances, the system can scale horizontally to meet varying computational demands while preserving modularity and isolation across layers.
 
 D. System Benefits
 - Scalability: Dynamic Pub-Sub agent registration enables distributed regression across multiple environments.
