@@ -1,0 +1,18 @@
+Regression has long been a central element of design verification, serving as the mechanism to ensure functional integrity after every RTL modification. In early verification environments, regression automation was primarily achieved using monolithic continuous integration (CI) frameworks such as Jenkins, Buildbot, or proprietary internal systems. These tools were effective for orchestrating repeated test execution but were fundamentally static and deterministic, designed to re-run all test suites whenever a new change was detected.
+
+Such monolithic architectures struggle to scale with the increasing heterogeneity and interdependency of modern SoC designs. As the number of design blocks, configurable parameters, and verification environments expands, these pipelines tend to experience severe inefficiencies:
+
+- Redundant test execution, where unchanged modules are reverified unnecessarily.
+- Limited context awareness, as test scheduling and prioritization ignore design-impact information.
+- Prolonged debug cycles, since failures detected at the top level often require backtracking to multiple lower-level regressions.
+- Lack of ownership traceability, making it difficult to assign debugging responsibility or correlate results to source changes.
+
+To address these inefficiencies, several commercial regression management solutions have introduced result aggregation dashboards and coverage analytics. Tools such as Cadence vManager, Synopsys Verdi Regression Manager, and Siemens Questa VRM provide visibility into regression progress and failure statistics. However, these solutions still rely on manually curated test plans and rule-based heuristics for triage and test selection, which limits their adaptability in dynamic CI environments.
+
+Recent advances in data analytics have attempted to improve failure clustering and test prioritization using statistical techniques or heuristic-based scoring. Yet, these methods remain reactive rather than proactive, operating on post-regression data without dynamically influencing test execution or test generation itself.
+
+In parallel, the concept of Agentic AI—AI systems composed of autonomous, task-specific agents capable of reasoning, planning, and collaboration—has emerged as a powerful paradigm across software development and operations. In the verification domain, such systems have begun to demonstrate potential for log summarization, failure triage, and tool orchestration, but have yet to be fully applied to hierarchical regression management.
+
+The framework proposed in this paper bridges this gap by embedding Agentic AI directly into the CI regression pipeline. Rather than acting as an external analytics layer, the agents participate in real-time orchestration, enabling adaptive regression control, context-driven test selection, and autonomous error classification. Each agent operates as an independent yet cooperative unit, allowing modular integration with existing regression systems. This approach preserves the strengths of traditional CI frameworks—reliability and scalability—while infusing them with intelligence, modularity, and hierarchy-awareness that traditional systems lack.
+
+In summary, while existing regression tools focus on execution scalability, they fail to achieve hierarchical adaptability and autonomous decision-making. The proposed 3-Tiered Agentic AI Framework extends the traditional CI model by coupling hierarchical regression architecture with autonomous multi-agent control—creating a new paradigm for intelligent, self-optimizing verification infrastructure.
