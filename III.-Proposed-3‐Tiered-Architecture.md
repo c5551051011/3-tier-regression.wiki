@@ -3,14 +3,14 @@ The proposed framework introduces a multi-agent architecture that organizes veri
 - Bridge Type: Acts as a mediator between regression tiers, enabling hierarchical coordination through a Publish-Subscribe mechanism.
 - Action Type: Executes auxiliary functions such as test dispatching and monitoring.
 
-This classification provides both modularity and scalability: Regression Agents concentrate on tier-specific verification goals, Bridge Agents synchronize control and data excange between tiers, and Action Agents execute operational tasks across distributed environments.
+This classification provides both modularity and scalability: Regression Agents concentrate on tier-specific verification goals, Bridge Agents synchronize control and data exchange between tiers, and Action Agents execute operational tasks across distributed environments.
 
 A. Agent Typology and Communication Model
 1) Regression Type Agents
 Regression Type Agents represent the core verification intelligence of each tier. They determine which tests to execute, how to interpret results, and when to promote or demote testcases.
 Representative examples include:
 - User Regression Agent: Executes developer-initiated sanity regression.
-- Block Regression Agent: Performs randomized and design-aware regressions triggered by RTL midifications. 
+- Block Regression Agent: Performs randomized and design-aware regressions triggered by RTL modifications. 
 - Central Regression Agent: Conducts full-chip integration regressions with automated error classification.
 
 These agents do not communicate directly with one another; Instead, they register to a Bridge Type Agent, which act as Pub-Sub hubs to mediate information flow between tiers. 
@@ -80,7 +80,7 @@ D. System Benefits
 - Modularity: Each agent type maintains a distinct and isolated responsibility and can be upgraded or replaced independently.
 - Context-Aware Execution: Bridge Agents preserve hierarchical context, ensuring that only relevant information propagates between tiers. 
 - Fault Tolerance: Failure of a single Regression Agent does not disrupt other tiers; Bridge Agents maintain routing continuity.
-- Reduced Human Intervention: Automatic promotion, demotion, and rerun machanisms minimize manual management overhead.
+- Reduced Human Intervention: Automatic promotion, demotion, and rerun mechanisms minimize manual management overhead.
 
 E. Summary
 By classifying all components into Regression, Bridge, and Action Agent types, the 3-Tiered Regression Framework achieves a flexible and modular architecture. The Pub-Sub-based Bridge Agents transform regression management from static, script-driven execution into autonomous, reactive coordination, enabling real-time adaptation to design changes and regression outcomes.
